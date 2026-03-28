@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Economics: Unit 6 Quiz</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #27ae60;
+            --error: #e74c3c;
+            --light: #f4f7f6;
+            --correct-bg: #d4edda;
+            --correct-border: #28a745;
+            --incorrect-bg: #f8d7da;
+            --incorrect-border: #dc3545;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header {
+            border-bottom: 3px solid var(--accent);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+        }
+        #timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            padding: 10px;
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+        }
+        .user-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .user-info input {
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background-color: #f0f0f0;
+        }
+        .option-label input {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        
+        /* Instant Feedback Classes */
+        .option-label.selected-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            font-weight: bold;
+        }
+        .option-label.selected-incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
+        }
+        .option-label.reveal-correct {
+            border: 2px solid var(--correct-border) !important;
+            background-color: var(--correct-bg);
+            position: relative;
+        }
+        .option-label.reveal-correct::after {
+            content: "✓ Correct Answer";
+            position: absolute;
+            right: 10px;
+            font-size: 0.8rem;
+            color: var(--correct-border);
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-left: 5px solid #3498db;
+            display: none; /* Shown instantly on click */
+            font-size: 0.95rem;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .disabled-options {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        #submit-btn {
+            background-color: var(--accent);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        #submit-btn:hover { background-color: #219150; }
+
+        #results-dashboard {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 10px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        .email-note {
+            background: #fff3cd;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>Grade 9 Economics</h1>
+            <h3>Unit 6: Introduction to Money</h3>
+        </div>
+        <div id="timer">Time Left: 60:00</div>
+    </header>
+
+    <section class="user-info">
+        <input type="text" id="studentName" placeholder="Full Name" required>
+        <input type="text" id="studentID" placeholder="Student ID" required>
+    </section>
+
+    <form id="quizForm">
+        <div id="questions-container">
+            <!-- Questions injected via JS -->
+        </div>
+        <button type="button" id="submit-btn" onclick="finalSubmission()">Finish & View Final Summary</button>
+    </form>
+
+    <div id="results-dashboard">
+        <h2>Quiz Results Summary</h2>
+        <div class="score-circle" id="scoreValue">0%</div>
+        <div id="scoreDetails"></div>
+        <div class="email-note">
+            <p><strong>Step 2:</strong> Please send your official score to the teacher.</p>
+            <button id="emailBtn" style="padding: 15px 30px; cursor: pointer; background: #3498db; color: white; border: none; border-radius: 5px; font-weight: bold;">Send Results to mesayferedegn2@gmail.com</button>
+        </div>
+        <button onclick="window.scrollTo(0,document.body.scrollHeight/4)" style="margin-top: 20px; background: none; border: 1px solid #ccc; cursor: pointer; padding: 5px;">Review Answers Below</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "How do economists define money?",
+        a: ["Any paper currency", "Generally accepted payment for goods or services", "Gold and silver only", "Bank buildings"],
+        c: 1,
+        e: "Economists define money as anything generally accepted in payment for goods, services, or debt repayment."
+    },
+    {
+        q: "Which characteristic allows money to be easily used for making change?",
+        a: ["Durability", "Portability", "Divisibility", "Acceptability"],
+        c: 2,
+        e: "Divisibility ensures that money can be broken down into smaller units to facilitate small transactions and making change."
+    },
+    {
+        q: "The term 'Barter' refers to:",
+        a: ["Trading money for goods", "Trading goods for goods", "Selling items for gold", "Electronic transfers"],
+        c: 1,
+        e: "Barter is the direct exchange of goods for other goods without the mediation of money."
+    },
+    {
+        q: "What is the 'Double Coincidence of Wants'?",
+        a: ["Finding two people with the same item", "Needing two items at once", "Finding someone who wants what you have and has what you want", "Doubling your money"],
+        c: 2,
+        e: "In barter, you must find a partner who needs exactly what you have and offers exactly what you need."
+    },
+    {
+        q: "Which Ethiopian kingdom used its own coins in the 3rd century A.D.?",
+        a: ["Zagwe Kingdom", "Gonderine Period", "Axumite Kingdom", "Solomonic Dynasty"],
+        c: 2,
+        e: "The Axumite kingdom began using its own coins during the reign of King Endybis and Aphilas."
+    },
+    {
+        q: "What was the most popular medium of exchange in Ethiopia before Maria Theresa?",
+        a: ["Paper notes", "Salt bars (Amole)", "Gold bars", "Beads"],
+        c: 1,
+        e: "Salt (Amole) was the most widely spread and important commodity money in Ethiopia for centuries."
+    },
+    {
+        q: "When was the Maria Theresa Thaler first minted?",
+        a: ["1893", "1945", "1751", "1914"],
+        c: 2,
+        e: "The coin was first minted in Vienna in 1751 to commemorate the coronation of Maria Theresa."
+    },
+    {
+        q: "Who issued the first national coin of Ethiopia in 1893?",
+        a: ["Emperor Haileselassie I", "Emperor Menelik II", "King Endybis", "Lij Iyasu"],
+        c: 1,
+        e: "The first national coin in the modern era was minted by Emperor Menelik II in 1893."
+    },
+    {
+        q: "What is 'Fiat Money'?",
+        a: ["Money backed by gold", "Money made of precious metal", "Paper currency decreed as legal tender by government", "Money used to buy cars"],
+        c: 2,
+        e: "Fiat money has value because the government decrees it as legal tender, not because it's convertible to gold."
+    },
+    {
+        q: "The transactional motive for holding money is divided into:",
+        a: ["Saving and Investing", "Income motive and Business motive", "Risk and Reward", "Gold and Silver"],
+        c: 1,
+        e: "Keynes identified the transactional motive as having both an income motive (households) and a business motive (firms)."
+    },
+    {
+        q: "Holding money for unforeseen emergencies like sickness is called:",
+        a: ["Speculative motive", "Transactional motive", "Precautionary motive", "Profit motive"],
+        c: 2,
+        e: "The precautionary motive refers to holding cash for unforeseen contingencies or emergencies."
+    },
+    {
+        q: "Which function of money helps in comparing the value of different goods?",
+        a: ["Medium of Exchange", "Unit of Account", "Store of Value", "Deferred Payment"],
+        c: 1,
+        e: "Money acts as a unit of account by providing a common measure of value for all goods and services."
+    },
+    {
+        q: "What happens to the horse in the barter example regarding indivisibility?",
+        a: ["It doubles in value", "It loses its identity and value if cut up", "It becomes more portable", "It acts as a unit of account"],
+        c: 1,
+        e: "Indivisibility is a problem in barter; you cannot trade half a living horse for a small item without killing the horse."
+    },
+    {
+        q: "Which Ethiopian bank issued paper money for the first time in 1914?",
+        a: ["National Bank of Ethiopia", "Bank of Abyssinia", "Commercial Bank of Ethiopia", "Bank of Ethiopia"],
+        c: 1,
+        e: "Paper money was first issued by the Bank of Abyssinia in 1914."
+    },
+    {
+        q: "The Ethiopian national currency 'Birr' was issued in its current form in:",
+        a: ["1933", "1893", "1945", "1960"],
+        c: 2,
+        e: "The Ethiopian government issued the new national currency, the Birr, in July 1945."
+    },
+    {
+        q: "What is the primary advantage of electronic money (e-money)?",
+        a: ["It is heavy to carry", "Ability to move large sums without physical burden", "Requires no security", "Increases transaction costs"],
+        c: 1,
+        e: "E-money allows for quick movement of large sums of money without the physical weight of cash."
+    },
+    {
+        q: "Liquidity refers to:",
+        a: ["How fast money melts", "Ease and speed an asset can be converted to a medium of exchange", "The amount of gold in a bank", "The water content of a currency"],
+        c: 1,
+        e: "Liquidity is the relative ease and speed with which an asset can be converted into cash/medium of exchange."
+    },
+    {
+        q: "Money as a 'Standard of Deferred Payment' allows for:",
+        a: ["Buying goods now and paying later", "Immediate consumption", "Measuring weight", "Storing salt"],
+        c: 0,
+        e: "This function allows for credit, enabling people to buy now and pay at a future date."
+    },
+    {
+        q: "Which motive for holding money is linked to interest rate changes?",
+        a: ["Speculative motive", "Income motive", "Precautionary motive", "Social motive"],
+        c: 0,
+        e: "The speculative motive relates to holding cash to take advantage of future changes in interest rates or bond prices."
+    },
+    {
+        q: "The 'Money Supply' includes:",
+        a: ["Only coins", "Only paper notes", "Metallic money, currency notes, and chequable deposits", "Only gold"],
+        c: 2,
+        e: "Money supply consists of all coins, notes, and bank deposits available in the economy."
+    },
+    {
+        q: "Which institution issues the currency notes in Ethiopia?",
+        a: ["Commercial Bank of Ethiopia", "National Bank of Ethiopia", "Ministry of Finance", "World Bank"],
+        c: 1,
+        e: "The National Bank of Ethiopia is the central authority responsible for issuing the national currency."
+    },
+    {
+        q: "Which of the following is a disadvantage of e-money?",
+        a: ["Global transfers", "Better recordkeeping", "Cybercrime and digital laundering", "Fast movement"],
+        c: 2,
+        e: "Cybercrime is a major risk associated with the use of electronic money and digital banking."
+    },
+    {
+        q: "Before 1945, which foreign currency was NOT used in Ethiopia during the restoration of independence?",
+        a: ["East African Shilling", "Indian Rupee", "US Dollar", "Egyptian Pound"],
+        c: 2,
+        e: "The text lists Lire, Maria Theresa, Shilling, Rupee, and Pound, but does not mention the US Dollar as a major liberated-era currency."
+    },
+    {
+        q: "What is an ATM?",
+        a: ["Automatic Telling Machine", "Automated Teller Machine", "Always Transfer Money", "Advanced Trade Money"],
+        c: 1,
+        e: "ATM stands for Automated Teller Machine, providing 24-hour access to cash."
+    },
+    {
+        q: "Which of the following is a criterion for a commodity to be accepted as money?",
+        a: ["Heaviness", "Fragility", "Standardization", "Complexity"],
+        c: 2,
+        e: "Standardization makes it simple to ascertain the value of the money unit."
+    },
+    { q: "True or False: In a barter system, there is a common measure of value.", a: ["True", "False"], c: 1, e: "False. Barter lacks a common measure, making it hard to decide the exchange ratio between different goods." },
+    { q: "Paper currency is advantageous because it is:", a: ["Heavier than gold", "Lighter and easier to transport than coins", "Impossible to counterfeit", "Always backed by salt"], c: 1, e: "Paper is much lighter than metal, facilitating easier transport of large values." },
+    { q: "Why did paper money initially fail in Ethiopia in 1914?", a: ["It was too small", "People were only familiar with metallic coins", "It was the wrong color", "There was no ink"], c: 1, e: "It failed to gain acceptance because the society was traditionally accustomed to metallic currency." },
+    { q: "Money promotes economic efficiency by reducing:", a: ["Specialization", "Transaction costs", "Production", "Wealth"], c: 1, e: "By eliminating the need for a double coincidence of wants, money lowers transaction costs." },
+    { q: "The word 'Fiat' in fiat money means:", a: ["Car", "Decree or Order", "Fake", "Gold-backed"], c: 1, e: "Fiat means the money has value by government decree/order." },
+    { q: "In Ethiopia, what followed the Axumite coins after they disappeared?", a: ["Paper money", "Bitcoin", "Commodity money like salt and beads", "Credit cards"], c: 2, e: "After Axumite coins, Ethiopia reverted to commodity money like 'amole' salt." },
+    { q: "Which motive explains why we keep cash to pay for daily lunch?", a: ["Speculative", "Precautionary", "Transactional (Income motive)", "Hoarding"], c: 2, e: "The income motive under the transaction category covers day-to-day expenditures." },
+    { q: "Modern money consists mostly of:", a: ["Salt", "Bank deposits and currency", "Beads", "Horses"], c: 1, e: "Modern money systems are based on currency (notes/coins) and bank account balances." },
+    { q: "What is 'EFT'?", a: ["Every Fund Transfer", "Electronic Fund Transfer", "Easy Finance Trade", "Electronic Fast Type"], c: 1, e: "EFT stands for Electronic Fund Transfer." },
+    { q: "The supply of money in a country is largely controlled by:", a: ["The public", "The banking system/central bank policies", "Shopkeepers", "Foreign traders"], c: 1, e: "Money supply depends on the credit control policies of the banking system and the Central Bank." },
+    { q: "Money acts as a 'Lubricant' for the economy because it:", a: ["Is oily", "Speeds up trade and encourages specialization", "Slows down spending", "Makes coins shiny"], c: 1, e: "It 'lubricates' trade by making transactions faster and easier than barter." },
+    { q: "If you save 1000 Birr to buy a phone next month, money is serving as a:", a: ["Medium of exchange", "Unit of account", "Store of value", "Standard of deferred payment"], c: 2, e: "Store of value allows you to keep purchasing power for future use." },
+    { q: "A major drawback of checks is:", a: ["They are lighter than cash", "They provide receipts", "They require a bank account/banking system", "They can't be stolen"], c: 2, e: "Checks require a modern banking infrastructure and a checking account to function." },
+    { q: "Which form of money is linked to 'Learning by doing' in the evolution section?", a: ["E-money", "Fiat money", "Commodity money", "Self-sufficiency transition"], c: 2, e: "As humans learned more, they moved from self-sufficiency to exchange, starting with commodities." },
+    { q: "Standardization of money means:", a: ["Every coin is unique", "Money units are identical and easily valued", "Money is made of paper", "Only banks can touch it"], c: 1, e: "Standardization ensures that units of money are uniform and their value is known to all." },
+    { q: "Which motive involves the risk of unemployment?", a: ["Income motive", "Precautionary motive", "Speculative motive", "Business motive"], c: 1, e: "We hold money for the 'precaution' of future risks like job loss." },
+    { q: "Economic activities in ancient human history were limited to:", a: ["Investment and Trade", "Production and Consumption", "Banking and Loans", "E-commerce"], c: 1, e: "Early humans were self-sufficient, focusing only on producing what they consumed." },
+    { q: "Maria Theresa coins were NOT legal currency in:", a: ["Ethiopia", "Austria (its country of origin)", "Sudan", "Middle East"], c: 1, e: "Interestingly, the Maria Theresa Thaler was not used as legal tender in its home country, Austria." },
+    { q: "What is a 'Transaction Cost'?", a: ["The price of the item", "Time and effort spent exchanging goods", "The tax on a sale", "The profit made"], c: 1, e: "Transaction costs include the time and resources spent trying to find a trade partner." },
+    { q: "What happened to Bank of Ethiopia notes in 1932?", a: ["They were 100% backed by gold", "They were made of wood", "They were rejected by everyone", "They were used as fuel"], c: 0, e: "These notes were fully backed by gold deposits until the Italian occupation." },
+    { q: "Who were the 'successor' to the Bank of Abyssinia?", a: ["National Bank", "Bank of Ethiopia", "Dashen Bank", "Abyssinia Bank"], c: 1, e: "The Bank of Ethiopia was the successor to the Bank of Abyssinia." },
+    { q: "Portability as a criterion for money means:", a: ["It lasts a long time", "It can be carried easily", "It is hard to copy", "It is pretty"], c: 1, e: "Money must be easy to transport for it to be useful in trade." },
+    { q: "Speculative demand for money is high when:", a: ["Interest rates are expected to change", "You need to buy milk", "You are sick", "You are selling a house"], c: 0, e: "Speculative demand depends on expectations of future interest rates and market movements." },
+    { q: "The 'Amole' was used in Ethiopia alongside:", a: ["Credit cards", "Maria Theresa Thalers", "Smartphones", "None of these"], c: 1, e: "Salt bars continued to circulate as money even after the Maria Theresa Thaler was introduced." },
+    { q: "Durability means money should not:", a: ["Be spent", "Degrade or rot quickly", "Be heavy", "Be round"], c: 1, e: "Money needs to last over time without physically falling apart." },
+    { q: "The Axumite kingdom minted coins for:", a: ["Internal trade only", "External trade only", "Both internal and external trading", "Decoration"], c: 2, e: "Axumite coins were used for both domestic and international commerce." },
+    { q: "Why is money 'Generally Recognized'?", a: ["Because it is bright", "Because of social convention and legal decree", "Because it is heavy", "Because it is rare"], c: 1, e: "Acceptance is based on the confidence that others will also accept it." },
+    { q: "Which motive deals with 'bridging the interval' between paychecks?", a: ["Precautionary", "Business", "Income", "Speculative"], c: 2, e: "The income motive bridges the gap between receiving pay and spending it." },
+    { q: "Large sum transfers are a strength of:", a: ["Barter", "Coins", "Electronic Money", "Salt bars"], c: 2, e: "E-money allows moving millions of dollars with a single click." },
+    { q: "Training is a requirement for using:", a: ["Salt money", "Complex electronic transfers", "Gold coins", "Barter"], c: 1, e: "A disadvantage of e-money is that users need a certain level of technical knowledge." },
+    { q: "Double coincidence of wants is a problem of:", a: ["Monetary economy", "Barter economy", "E-commerce", "Stock market"], c: 1, e: "This is the primary limitation of a barter-based system." },
+    { q: "Bank deposits are part of:", a: ["Money Demand", "Money Supply", "Both", "Neither"], c: 1, e: "Bank deposits are a major component of the modern money supply." },
+    { q: "Money facilitates 'Specialization' because:", a: ["Everyone does everything", "People can produce one thing and buy everything else", "It makes work hard", "It limits trade"], c: 1, e: "Money allows you to focus on one skill (specialize) because you can use money to buy all other needs." },
+    { q: "A 'Medium of Exchange' is used to:", a: ["Measure distance", "Pay for goods and services", "Store jewelry", "Decorate banks"], c: 1, e: "This is the most basic function: using money to facilitate trade." },
+    { q: "The Ethiopian 'Birr' was introduced in July 1945 to replace:", a: ["Only salt", "Foreign currencies like the East African Shilling and Lire", "Gold coins", "Axumite coins"], c: 1, e: "The Birr was introduced to create a single national currency after the multi-currency period of 1941-1945." }
+];
+
+let correctCount = 0;
+let answeredCount = 0;
+
+// Load Questions
+const container = document.getElementById('questions-container');
+quizData.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-card-${index}`;
+    
+    let optionsHtml = '';
+    item.a.forEach((opt, i) => {
+        optionsHtml += `
+            <label class="option-label" id="label-${index}-${i}">
+                <input type="radio" name="q${index}" value="${i}" onclick="handleInstantFeedback(${index}, ${i})">
+                ${opt}
+            </label>
+        `;
+    });
+
+    card.innerHTML = `
+        <div class="question-text">${index + 1}. ${item.q}</div>
+        <div id="options-container-${index}" class="options">${optionsHtml}</div>
+        <div class="explanation" id="exp-${index}">
+            <strong id="feedback-text-${index}"></strong><br>
+            <strong>Explanation:</strong> ${item.e}
+        </div>
+    `;
+    container.appendChild(card);
+});
+
+function handleInstantFeedback(qIndex, selectedIndex) {
+    const item = quizData[qIndex];
+    const optionsContainer = document.getElementById(`options-container-${qIndex}`);
+    const explanation = document.getElementById(`exp-${qIndex}`);
+    const feedbackText = document.getElementById(`feedback-text-${qIndex}`);
+    
+    // Disable further changes for this question
+    optionsContainer.classList.add('disabled-options');
+    
+    const isCorrect = selectedIndex === item.c;
+    const selectedLabel = document.getElementById(`label-${qIndex}-${selectedIndex}`);
+    const correctLabel = document.getElementById(`label-${qIndex}-${item.c}`);
+
+    if (isCorrect) {
+        selectedLabel.classList.add('selected-correct');
+        feedbackText.innerHTML = "<span style='color:green'>✔ Correct!</span>";
+        correctCount++;
+    } else {
+        selectedLabel.classList.add('selected-incorrect');
+        correctLabel.classList.add('reveal-correct');
+        feedbackText.innerHTML = "<span style='color:red'>✘ Incorrect</span>";
+    }
+
+    explanation.style.display = 'block';
+    answeredCount++;
+}
+
+// Timer Logic
+let timeLeft = 3600; 
+const timerDisplay = document.getElementById('timer');
+const countdown = setInterval(() => {
+    timeLeft--;
+    let mins = Math.floor(timeLeft / 60);
+    let secs = timeLeft % 60;
+    timerDisplay.innerText = `Time Left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    if (timeLeft <= 0) {
+        clearInterval(countdown);
+        finalSubmission();
+    }
+}, 1000);
+
+function finalSubmission() {
+    const name = document.getElementById('studentName').value;
+    const id = document.getElementById('studentID').value;
+
+    if (!name || !id) {
+        alert("Please enter your Full Name and ID Number before finishing.");
+        // Scroll to top to help user find input fields
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        return;
+    }
+
+    clearInterval(countdown);
+    const totalQuestions = quizData.length;
+    const percent = Math.round((correctCount / totalQuestions) * 100);
+
+    document.getElementById('quizForm').style.display = 'none';
+    document.getElementById('results-dashboard').style.display = 'block';
+    document.getElementById('scoreValue').innerText = `${percent}%`;
+    
+    document.getElementById('scoreDetails').innerHTML = `
+        <p><strong>Student:</strong> ${name} | <strong>ID:</strong> ${id}</p>
+        <p>You answered <strong>${correctCount}</strong> correctly out of <strong>${totalQuestions}</strong> questions.</p>
+        <p>Questions attempted: ${answeredCount} / ${totalQuestions}</p>
+    `;
+
+    // Email link setup
+    const subject = `Quiz Result - ${name} (${id})`;
+    const body = `QUIZ SUMMARY%0D%0A-----------------%0D%0AStudent: ${name}%0D%0AID: ${id}%0D%0AScore: ${percent}% (${correctCount}/${totalQuestions})%0D%0AUnit: Introduction to Money (Grade 9)`;
+    
+    document.getElementById('emailBtn').onclick = () => {
+        window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+    };
+    
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
